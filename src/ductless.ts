@@ -446,22 +446,22 @@ export class KumoPlatformAccessory_ductless {
 
   private updateTargetHeaterCoolingThresholdTemperature() {
     // TargetHeaterCoolingThresholdTemperature
-    let currentValue: number = <number>this.HeaterCooler.getCharacteristic(this.platform.Characteristic.CoolingThresholdTemperature).value;
-    if(this.accessory.context.device.sp_cool === undefined) {
-      currentValue = this.accessory.context.device.spCool;
-    } else {
-      currentValue = this.accessory.context.device.sp_cool;
+    const device = this.accessory.context.device;
+    const currentValue = device.sp_cool ?? device.spCool;
+    // Skip the update if the API did not report a setpoint (e.g. null in some modes); HomeKit rejects null.
+    if (typeof currentValue !== 'number') {
+      return;
     }
     this.HeaterCooler.updateCharacteristic(this.platform.Characteristic.CoolingThresholdTemperature, currentValue);
   }
   
   private updateTargetHeaterHeatingThresholdTemperature() {
     // TargetHeaterHeatingThresholdTemperature
-    let currentValue: number = <number>this.HeaterCooler.getCharacteristic(this.platform.Characteristic.HeatingThresholdTemperature).value;
-    if(this.accessory.context.device.sp_heat === undefined){
-      currentValue = this.accessory.context.device.spHeat;
-    } else {
-      currentValue = this.accessory.context.device.sp_heat;
+    const device = this.accessory.context.device;
+    const currentValue = device.sp_heat ?? device.spHeat;
+    // Skip the update if the API did not report a setpoint (e.g. null in some modes); HomeKit rejects null.
+    if (typeof currentValue !== 'number') {
+      return;
     }
     this.HeaterCooler.updateCharacteristic(this.platform.Characteristic.HeatingThresholdTemperature, currentValue);
   }
