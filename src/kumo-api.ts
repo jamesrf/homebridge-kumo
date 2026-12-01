@@ -10,7 +10,8 @@ import {
   KUMO_DEVICE_UPDATES_URL,
   KUMO_DEVICE_INFREQUENT_UPDATES_URL,
   KUMO_DEVICE_EXECUTE_URL, 
-  KUMO_API_TOKEN_REFRESH_INTERVAL, 
+  KUMO_API_TOKEN_REFRESH_INTERVAL,
+  KUMO_REQUEST_TIMEOUT,
   KUMO_KEY,
 } from './settings';
 
@@ -123,7 +124,7 @@ export class KumoApi {
         method: 'POST',
         headers: this.headers,
         body: JSON.stringify({'username':this.username, 'password':this.password, 'appVersion':'2.2.0'}),
-      }, 5000, 'Time out on Kumo cloud connection.');
+      }, KUMO_REQUEST_TIMEOUT, 'Time out on Kumo cloud connection.');
     } catch(error) {
       this.log.error('Kumo API: error - %s', error);
       return false;
@@ -253,7 +254,7 @@ export class KumoApi {
         method: 'POST',
         headers: this.headers,
         body: JSON.stringify([this.securityToken, [serial]]),
-      }, 5000, 'Time out on Kumo cloud connection.');
+      }, KUMO_REQUEST_TIMEOUT, 'Time out on Kumo cloud connection.');
       // check response from server
       if (response.status >= 200 && response.status <= 299) {
         data = await response.json();
@@ -290,13 +291,19 @@ export class KumoApi {
     dict[serial]=command;
     this.log.debug(JSON.stringify([this.securityToken, dict]));
 
-    const response = await fetchTimeout(KUMO_DEVICE_EXECUTE_URL, {
-      method: 'POST',
-      headers: this.headers,
-      body: JSON.stringify([this.securityToken, dict]),
-    }, 5000, 'Time out on Kumo cloud connection.');
+    let data;
+    try {
+      const response = await fetchTimeout(KUMO_DEVICE_EXECUTE_URL, {
+        method: 'POST',
+        headers: this.headers,
+        body: JSON.stringify([this.securityToken, dict]),
+      }, KUMO_REQUEST_TIMEOUT, 'Time out on Kumo cloud connection.');
 
-    const data = await response.json();
+      data = await response.json();
+    } catch(error) {
+      this.log.warn('Kumo API: execute error: %s.', error);
+      return false;
+    }
 
     if(!data) {
       this.log.warn('Kumo API: Unable to send the command to Kumo servers. Acquiring a new security token.');
@@ -319,13 +326,19 @@ export class KumoApi {
     }
 
     // Get Device Information
-    const response = await fetchTimeout(KUMO_DEVICE_INFREQUENT_UPDATES_URL, {
-      method: 'POST',
-      headers: this.headers,
-      body: JSON.stringify([this.securityToken, [serial]]),
-    }, 5000, 'Time out on Kumo cloud connection.');
+    let data;
+    try {
+      const response = await fetchTimeout(KUMO_DEVICE_INFREQUENT_UPDATES_URL, {
+        method: 'POST',
+        headers: this.headers,
+        body: JSON.stringify([this.securityToken, [serial]]),
+      }, KUMO_REQUEST_TIMEOUT, 'Time out on Kumo cloud connection.');
 
-    const data = await response.json();
+      data = await response.json();
+    } catch(error) {
+      this.log.warn('Kumo API: infrequentQuery error: %s.', error);
+      return false;
+    }
 
     if(!data) {
       this.log.warn('Kumo API: error querying device: %s.', serial);

@@ -16,6 +16,9 @@ export const KUMO_DEVICE_INFREQUENT_UPDATES_URL = 'https://mesca-prod.kumocloud.
 
 export const KUMO_DEVICE_EXECUTE_URL = 'https://mesca-prod.kumocloud.com/sendDeviceCommands/v2';
 
+// Maximum time (ms) to wait for a response from the Kumo cloud.
+export const KUMO_REQUEST_TIMEOUT = 10000;
+
 export const KUMO_API_TOKEN_REFRESH_INTERVAL = 20;
 
 // additional lag
