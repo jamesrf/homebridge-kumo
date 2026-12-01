@@ -458,8 +458,15 @@ export class KumoApi {
         overrideAddress = device.overrideAddress;
       }
     }
-    const address: string = overrideAddress ?? zoneTable.address;
-    const cryptoSerial: string = zoneTable.cryptoSerial; 
+    const address: string | undefined = overrideAddress ?? zoneTable?.address;
+    if (!address) {
+      // Without an IP address a direct request can never succeed, so don't retry
+      // or refresh the security token - just report it and let the caller fall back.
+      this.log.warn('Kumo API: no IP address known for device %s (none returned by Kumo cloud and no override configured). ' +
+        'Direct access is unavailable for this device.', serial);
+      return null;
+    }
+    const cryptoSerial: string = zoneTable.cryptoSerial;
     const password: string = zoneTable.password; 
     
     const url = 'http://' + address + '/api?m=' +
