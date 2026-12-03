@@ -6,7 +6,7 @@ export const PLATFORM_NAME = 'Kumo';
 /**
  * This must match the name of your plugin as defined the package.json
  */
-export const PLUGIN_NAME = 'homebridge-kumo';
+export const PLUGIN_NAME = 'homebridge-kumo-canada';
 
 export const KUMO_LOGIN_URL = 'https://mesca-prod.kumocloud.com/login';
 
